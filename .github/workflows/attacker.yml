@@ -1,0 +1,15 @@
+name: attacker-read
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: bare cdn path
+        required: true
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Anonymous GET of bare path (no credential, no query)
+        run: |
+          curl -sS -D - -o body.bin "https://release-assets.githubusercontent.com/${{ inputs.path }}" | grep -iE '^HTTP|^x-cache|^x-served-by|^age|^etag|^content-length'
+          echo "bytes=$(wc -c < body.bin)"; head -c 80 body.bin | tr -dc '[:print:]'; echo; sha256sum body.bin | cut -c1-16
